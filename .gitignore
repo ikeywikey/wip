@@ -24,3 +24,7 @@ venv/
 
 # Logs
 *.log
+
+# Private files (repo is public): unreleased audio and personal screenshots
+test-audio/
+references/
