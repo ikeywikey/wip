@@ -1,27 +1,28 @@
-# Handoff — Phase 0 test app built, waiting on Ike
+# Handoff — Phase 0 test app live, waiting on Ike's iPhone run
 
-Updated 2026-12-02 (session 2). Read this first, then `DESIGN.md` (approved, v4).
+Updated 2026-12-02 (session 3). Read this first, then `DESIGN.md` (approved, v4).
 
 ## Where things stand
 - We're in **Phase 0** (DESIGN.md §15.1): a bare test app on Ike's iPhone that checks what iOS allows before any real UI is built.
-- **The test app is finished** and smoke-tested in headless desktop Chrome. It now needs to run on the real iPhone.
-- All work is on branch **`phase-0`**. **Nothing has been pushed to GitHub yet.** Ask Ike before pushing or merging to `main`.
+- **The test app is finished**, smoke-tested in headless desktop Chrome, and **deployed**: https://ikeywikey.github.io/wip/spike/ . It now needs to run on the real iPhone.
+- **`main` is on GitHub** (fast-forwarded from `phase-0`; the local `phase-0` branch points at the same commits and was never pushed). Every push to `main` deploys through GitHub Actions. Still ask Ike before pushing to `main`.
+- **History was rewritten once, before the first push** (2026-12-02), to take Ike's master names out of every commit. Older notes may quote commit hashes that no longer exist. Don't rewrite history again now that it's public.
 - Ike wants commits spaced out: one per finished piece.
 - 36 tests pass; `tsc --noEmit` is clean; `npm run build` works; meter matches ffmpeg on every WAV/AIFF test file (worst 0.05 LU / 0.03 dB, 300 MB file included).
 
-### Commits on `phase-0`
+### Commits
 | Commit | What |
 |---|---|
-| `7c2aec1` … `2d75cc7` | Design doc; Vite/TS/Vitest; loudness meter + WAV/AIFF reader; presets + limiter; ZIP with ZIP64 |
-| `982afc9` | Test page shell: root placeholder, `/wip/spike/` page + manifest + icons, results checklist with Copy as Markdown, event log surviving force-quit, storage panel, IndexedDB helpers (slot A `wip-spike`, slot B `wip-spike-b`) |
-| `b1b7304` | Import (typed Blobs, plays the stored copy), MIME probe, player: Original / Loudness preview, limiter worklet, start check + Tap to retry, auto-advance from `ended`, Media Session (artwork as blob / data / file URL), `audioSession`, resume |
-| `1756b72` | Measurement worker (reads IndexedDB itself): own PCM reader, Mediabunny/WebCodecs for MP3/FLAC/AAC, `decodeAudioData` fallback for ALAC at the file's own rate; crash markers |
-| `f9f62c6` | Canvas: probe → H.264 inside 720×1280, audio dropped, poster from first frame; loops only while audio plays and the page is visible; original kept in memory for color comparison |
-| `b9a714b` | Lyrics tap-to-sync (pointer-down stamps, undo, shift all, highlight, tap to seek) |
-| `d7e08ea` | Backup: export ZIP (CRC in worker), size ×N option, damage-one-entry option, save via share sheet or download (separate taps); restore into empty slot B with full check first, delete slot B on any failure/cancel, wipe after an interrupted restore |
-| `7ca2053` | `npm run make-test-audio` (test set + `reference.md`); ffmpeg parsing shared in `scripts/ebur128.ts` |
-| `63f4dd9` | `.github/workflows/deploy.yml` (main or manual: `npm ci → tsc → test → build → Pages`) |
-| `9bbe253`, `8494062` | Polish: text glyphs instead of emoji on iOS, local date in the report |
+| `d63f10f` … `8c18d5e` | Design doc; Vite/TS/Vitest; loudness meter + WAV/AIFF reader; presets + limiter; ZIP with ZIP64 |
+| `86f5664` | Test page shell: root placeholder, `/wip/spike/` page + manifest + icons, results checklist with Copy as Markdown, event log surviving force-quit, storage panel, IndexedDB helpers (slot A `wip-spike`, slot B `wip-spike-b`) |
+| `5eb4c05` | Import (typed Blobs, plays the stored copy), MIME probe, player: Original / Loudness preview, limiter worklet, start check + Tap to retry, auto-advance from `ended`, Media Session (artwork as blob / data / file URL), `audioSession`, resume |
+| `bfbdaba` | Measurement worker (reads IndexedDB itself): own PCM reader, Mediabunny/WebCodecs for MP3/FLAC/AAC, `decodeAudioData` fallback for ALAC at the file's own rate; crash markers |
+| `0ef0622` | Canvas: probe → H.264 inside 720×1280, audio dropped, poster from first frame; loops only while audio plays and the page is visible; original kept in memory for color comparison |
+| `ff73a08` | Lyrics tap-to-sync (pointer-down stamps, undo, shift all, highlight, tap to seek) |
+| `f3ff21f` | Backup: export ZIP (CRC in worker), size ×N option, damage-one-entry option, save via share sheet or download (separate taps); restore into empty slot B with full check first, delete slot B on any failure/cancel, wipe after an interrupted restore |
+| `9a11972` | `npm run make-test-audio` (test set + `reference.md`); ffmpeg parsing shared in `scripts/ebur128.ts` |
+| `f6b71a9` | `.github/workflows/deploy.yml` (main or manual: `npm ci → tsc → test → build → Pages`) |
+| `e6cdcca`, `ad2e883` | Polish: text glyphs instead of emoji on iOS, local date in the report |
 
 ### Verified in headless Chrome (desktop, not iOS)
 Import; play; start check; Original ↔ preview switch keeps position and play state (worklet loads ~70 ms); A/B; Loud; next; auto-advance on `ended`; resume after reload; MIME probe; measurement of WAV/MP3/FLAC/AAC matches ffmpeg (ALAC can't be decoded by Chrome — expected; Safari should); canvas conversion of H.264, rotated, and HEVC clips with poster, plays/pauses with audio, survives reload; lyrics sync/undo/shift/highlight; backup export → download → restore into B (canvas, lyrics, analysis restored; B plays); non-empty B refused; damaged backup refused; cancel during a 468 MB restore leaves B empty; ZIPs pass Python `zipfile` (damaged one flagged) and Windows `tar`. Report generates; no horizontal scroll at 390 px.
@@ -32,10 +33,11 @@ How it was driven: Chrome headless with `--remote-debugging-port`, a small Node 
 `test-audio/phase0/` (git-ignored, ~950 MB, 14 files + `reference.md`), made from Master B (main) and Master A:
 copies of both masters, AIFF 24, MP3 320, AAC 256, ALAC (2:48, 8 min, 17 min), FLAC 24, WAV 16, WAV 32 float, 80 MB WAV, 300 MB WAV, 45 s beep track.
 Re-make: `FFMPEG=<path> npm run make-test-audio -- "references/audio/<Master B>.wav" "references/audio/<Master A>.wav"` (add `--force` to overwrite).
+Master A = the −8.5 LUFS master, Master B = the −11.8 LUFS one (DESIGN.md §10.4). The real file names are in `references/audio/`. Keep them out of commits.
 
-## Waiting on Ike (decisions before pushing)
-1. **Privacy:** DESIGN.md §10.4 (and the line after the table) and `tests/presets-limiter.test.ts` line 10 name Ike's masters next to their loudness values. The privacy rule says that shouldn't be public. Proposed: anonymize ("Master A/B"); since nothing is pushed, optionally rewrite history so old commits don't carry it.
-2. **Deploy:** the workflow deploys from `main`. Proposed: merge `phase-0` → `main`, push, then enable Pages: `gh api -X POST repos/ikeywikey/wip/pages -f build_type=workflow`. (Pages' environment only allows the default branch unless changed.)
+## Done in session 3
+1. **Privacy:** Ike's master names replaced by Master A / Master B in DESIGN.md §10.4, `tests/presets-limiter.test.ts` and this file, in every commit (history rewritten with `git filter-branch` before the first push; each rewritten commit differs only in those lines).
+2. **Deploy:** GitHub Pages enabled with "GitHub Actions" as the source; `main` pushed; the workflow built and deployed.
 
 ## Then: Ike runs Phase 0 on the iPhone
 1. Copy `test-audio/phase0` to iCloud Drive (e.g. a `wip-test` folder).
@@ -61,7 +63,7 @@ After Phase 0 (DESIGN.md §17): UI design brief package for Claude Design (only 
 ## Resume
 ```
 cd /C/Users/ikey/Documents/projects/wip     # uppercase C (see quirk above)
-git checkout phase-0
+git checkout main
 npm test && npx tsc --noEmit && npm run build
 npm run build && npx vite preview           # http://localhost:4173/wip/spike/
 ```
