@@ -6,6 +6,7 @@ import { loadLibrary } from './library.ts';
 import { librarySection, mimeSection } from './library-view.ts';
 import { error, log } from './log.ts';
 import { logLaunch, logSection } from './log-view.ts';
+import { initMeasure, measureSection } from './measure.ts';
 import { initPlayer } from './player.ts';
 import { playerSection } from './player-view.ts';
 import { resultsSection } from './results.ts';
@@ -24,6 +25,7 @@ async function boot(): Promise<void> {
     error(`Opening the library failed: ${errText(e)}`);
   }
   initPlayer();
+  initMeasure();
   app.append(
     h('header', null,
       h('h1', null, 'wip ', h('span', { class: 'dim' }, 'Phase 0 test')),
@@ -34,6 +36,7 @@ async function boot(): Promise<void> {
     ),
     librarySection(),
     playerSection(),
+    measureSection(),
     mimeSection(),
     storageSection(),
     resultsSection(),
