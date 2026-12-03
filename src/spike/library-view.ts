@@ -80,7 +80,7 @@ function row(it: Item, playingId: string | undefined): HTMLElement {
   const isCurrent = t.id === playingId;
   return h('div', { class: 'check' },
     h('div', { class: 'row' },
-      button(`${isCurrent ? '▶︎ ' : ''}${t.title}`, () => playTrack(t.id), `grow ${isCurrent ? 'on' : ''}`),
+      button(`${isCurrent ? `▶${String.fromCharCode(0xfe0e)} ` : ''}${t.title}`, () => playTrack(t.id), `grow ${isCurrent ? 'on' : ''}`),
     ),
     h('div', { class: 'hint' }, `${t.format} · ${t.mime} · ${fmtBytes(t.size)}`),
     h('div', { class: 'hint' }, measureText(it)),

@@ -9,7 +9,7 @@ export function playerSection(): HTMLElement {
   const status = h('span', { class: 'pill' });
   const slider = h('input', { type: 'range', min: 0, max: 1, step: 0.1, value: 0 });
   const times = h('div', { class: 'row hint num' });
-  const T = '︎'; // ask iOS for the text glyph, not a colored emoji tile
+  const T = String.fromCharCode(0xfe0e); // ask iOS for the text glyph, not a colored emoji tile
   const playBtn = button(`▶${T}`, () => togglePlay(), 'primary big');
   const retry = button('Tap to retry', () => play(), 'primary');
   const failText = h('p', { class: 'bad' });
