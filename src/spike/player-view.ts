@@ -9,7 +9,8 @@ export function playerSection(): HTMLElement {
   const status = h('span', { class: 'pill' });
   const slider = h('input', { type: 'range', min: 0, max: 1, step: 0.1, value: 0 });
   const times = h('div', { class: 'row hint num' });
-  const playBtn = button('▶', () => togglePlay(), 'primary big');
+  const T = '︎'; // ask iOS for the text glyph, not a colored emoji tile
+  const playBtn = button(`▶${T}`, () => togglePlay(), 'primary big');
   const retry = button('Tap to retry', () => play(), 'primary');
   const failText = h('p', { class: 'bad' });
   const origBtn = button('Original', () => setMode('original'));
@@ -49,7 +50,7 @@ export function playerSection(): HTMLElement {
     title.textContent = s.item ? s.item.track.title : 'Nothing loaded';
     status.textContent = s.status;
     status.dataset.s = s.status;
-    playBtn.textContent = s.playing ? '❚❚' : '▶';
+    playBtn.textContent = s.playing ? '❚❚' : `▶${T}`;
     origBtn.classList.toggle('on', s.mode === 'original');
     prevBtn.classList.toggle('on', s.mode === 'preview');
     noSound.hidden = s.mode !== 'preview';
@@ -73,7 +74,7 @@ export function playerSection(): HTMLElement {
     slider,
     times,
     h('div', { class: 'row transport' },
-      button('⏮', () => prev()), playBtn, button('⏭', () => next())),
+      button(`⏮${T}`, () => prev()), playBtn, button(`⏭${T}`, () => next())),
     failText,
     retry,
     h('h3', null, 'Mode'),

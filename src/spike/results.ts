@@ -121,7 +121,7 @@ export function buildReport(): string {
   const out: string[] = [
     '# wip Phase 0 results',
     '',
-    `- Date: ${new Date().toISOString().slice(0, 16).replace('T', ' ')}`,
+    `- Date: ${new Date().toLocaleString()}`,
     `- Build: ${__BUILD__}`,
     `- Device: ${getResult('device') || '(not filled in)'}`,
     `- Opened from Home Screen: ${isStandalone() ? 'yes' : 'NO (Safari tab)'}`,
