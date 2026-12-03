@@ -2,6 +2,7 @@
 // not how wip will look.
 
 import './style.css';
+import { canvasSection, initCanvas } from './canvas.ts';
 import { loadLibrary } from './library.ts';
 import { librarySection, mimeSection } from './library-view.ts';
 import { error, log } from './log.ts';
@@ -26,6 +27,7 @@ async function boot(): Promise<void> {
   }
   initPlayer();
   initMeasure();
+  initCanvas();
   app.append(
     h('header', null,
       h('h1', null, 'wip ', h('span', { class: 'dim' }, 'Phase 0 test')),
@@ -37,6 +39,7 @@ async function boot(): Promise<void> {
     librarySection(),
     playerSection(),
     measureSection(),
+    canvasSection(),
     mimeSection(),
     storageSection(),
     resultsSection(),
