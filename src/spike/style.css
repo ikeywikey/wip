@@ -125,3 +125,13 @@ button.big { min-width: 88px; min-height: 64px; font-size: 26px; border-radius: 
 .stage { position: relative; width: min(100%, 270px); aspect-ratio: 9 / 16; margin: 10px auto; background: #0b0b0b; border-radius: 12px; overflow: hidden; }
 .stage .canvas-video, .stage .canvas-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .stage .canvas-poster { width: 30%; height: auto; inset: auto 8px 8px auto; border: 1px solid #fff4; border-radius: 6px; }
+
+.sync { background: #0b0b0b; border-radius: 12px; padding: 10px; margin: 8px 0; }
+.sync-prev { color: var(--dim); min-height: 1.4em; }
+.sync-next { font-size: 22px; font-weight: 700; min-height: 1.4em; margin: 6px 0; }
+button.tap { width: 100%; min-height: 40vh; font-size: 32px; font-weight: 800; border-radius: 16px; touch-action: manipulation; }
+.lyrics { margin-top: 8px; }
+.lyrics .line { padding: 6px 4px; font-size: 18px; font-weight: 600; color: #555; }
+.lyrics .line.sung { color: var(--text); }
+.lyrics .line.current { color: var(--accent); }
+.lyrics .stamp { font-size: 11px; color: var(--dim); font-weight: 400; display: inline-block; min-width: 3.5em; }

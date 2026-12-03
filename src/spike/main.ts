@@ -7,6 +7,7 @@ import { loadLibrary } from './library.ts';
 import { librarySection, mimeSection } from './library-view.ts';
 import { error, log } from './log.ts';
 import { logLaunch, logSection } from './log-view.ts';
+import { initLyrics, lyricsSection } from './lyrics.ts';
 import { initMeasure, measureSection } from './measure.ts';
 import { initPlayer } from './player.ts';
 import { playerSection } from './player-view.ts';
@@ -28,6 +29,7 @@ async function boot(): Promise<void> {
   initPlayer();
   initMeasure();
   initCanvas();
+  initLyrics();
   app.append(
     h('header', null,
       h('h1', null, 'wip ', h('span', { class: 'dim' }, 'Phase 0 test')),
@@ -40,6 +42,7 @@ async function boot(): Promise<void> {
     playerSection(),
     measureSection(),
     canvasSection(),
+    lyricsSection(),
     mimeSection(),
     storageSection(),
     resultsSection(),
