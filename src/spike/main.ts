@@ -2,26 +2,45 @@
 // not how wip will look.
 
 import './style.css';
+import { loadLibrary } from './library.ts';
+import { librarySection, mimeSection } from './library-view.ts';
+import { error, log } from './log.ts';
 import { logLaunch, logSection } from './log-view.ts';
+import { initPlayer } from './player.ts';
+import { playerSection } from './player-view.ts';
 import { resultsSection } from './results.ts';
 import { initStorage, storageSection } from './storage.ts';
-import { h, isStandalone } from './ui.ts';
+import { errText, h, isStandalone } from './ui.ts';
 
 logLaunch();
 
 const app = document.getElementById('app')!;
 
-app.append(
-  h('header', null,
-    h('h1', null, 'wip ', h('span', { class: 'dim' }, 'Phase 0 test')),
-    h('p', { class: 'hint' }, `Build ${__BUILD__}`),
-    isStandalone()
-      ? null
-      : h('p', { class: 'banner' }, 'This is a Safari tab. For real results: Share → Add to Home Screen, then open wip test from the icon.'),
-  ),
-  storageSection(),
-  resultsSection(),
-  logSection(),
-);
+async function boot(): Promise<void> {
+  const t0 = performance.now();
+  try {
+    await loadLibrary();
+  } catch (e) {
+    error(`Opening the library failed: ${errText(e)}`);
+  }
+  initPlayer();
+  app.append(
+    h('header', null,
+      h('h1', null, 'wip ', h('span', { class: 'dim' }, 'Phase 0 test')),
+      h('p', { class: 'hint' }, `Build ${__BUILD__}`),
+      isStandalone()
+        ? null
+        : h('p', { class: 'banner' }, 'This is a Safari tab. For real results: Share → Add to Home Screen, then open wip test from the icon.'),
+    ),
+    librarySection(),
+    playerSection(),
+    mimeSection(),
+    storageSection(),
+    resultsSection(),
+    logSection(),
+  );
+  log(`Ready in ${(performance.now() - t0).toFixed(0)} ms`);
+  void initStorage();
+}
 
-void initStorage();
+void boot();
