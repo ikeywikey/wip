@@ -2,6 +2,7 @@
 // not how wip will look.
 
 import './style.css';
+import { backupSection, recoverInterruptedRestore } from './backup.ts';
 import { canvasSection, initCanvas } from './canvas.ts';
 import { loadLibrary } from './library.ts';
 import { librarySection, mimeSection } from './library-view.ts';
@@ -15,13 +16,14 @@ import { resultsSection } from './results.ts';
 import { initStorage, storageSection } from './storage.ts';
 import { errText, h, isStandalone } from './ui.ts';
 
-logLaunch();
+const markers = logLaunch();
 
 const app = document.getElementById('app')!;
 
 async function boot(): Promise<void> {
   const t0 = performance.now();
   try {
+    await recoverInterruptedRestore(markers);
     await loadLibrary();
   } catch (e) {
     error(`Opening the library failed: ${errText(e)}`);
@@ -43,6 +45,7 @@ async function boot(): Promise<void> {
     measureSection(),
     canvasSection(),
     lyricsSection(),
+    backupSection(),
     mimeSection(),
     storageSection(),
     resultsSection(),

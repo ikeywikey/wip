@@ -9,22 +9,33 @@ import { getState, onPlayer, playTrack } from './player.ts';
 import { addReport, getResult, markPicker, mdTable } from './results.ts';
 import { button, errText, fmtBytes, fmtMs, fmtNum, fmtTime, h, replace, section } from './ui.ts';
 
-/** Open the iOS share sheet with the file (Save to Files, AirDrop…). Call inside a tap. */
-export function shareBlob(blob: Blob, name: string, type: string): void {
+/**
+ * Open the iOS share sheet with the file (Save to Files, AirDrop…). Call inside a tap.
+ * Resolves with a one-line outcome for the report.
+ */
+export function shareBlob(blob: Blob, name: string, type: string): Promise<string> {
   const file = new File([blob], name, { type });
   if (!('share' in navigator)) {
     error('navigator.share is not available');
-    return;
+    return Promise.resolve('navigator.share not available');
   }
   if (navigator.canShare && !navigator.canShare({ files: [file] })) warn(`canShare() says no for "${name}" (${fmtBytes(file.size)}); trying anyway`);
   const t0 = performance.now();
   setMarker('sharing', `${name} (${fmtBytes(file.size)})`);
   log(`Share sheet: "${name}" (${fmtBytes(file.size)})`);
-  navigator.share({ files: [file] }).then(
-    () => log(`Share finished after ${fmtMs(performance.now() - t0)}`),
+  return navigator.share({ files: [file] }).then(
+    () => {
+      const s = `shared after ${fmtMs(performance.now() - t0)}`;
+      log(`Share finished: ${s}`);
+      return s;
+    },
     (e: unknown) => {
-      if ((e as DOMException)?.name === 'AbortError') log(`Share sheet closed without sharing (${fmtMs(performance.now() - t0)})`);
-      else error(`Share failed: ${errText(e)}`);
+      if ((e as DOMException)?.name === 'AbortError') {
+        log(`Share sheet closed without sharing (${fmtMs(performance.now() - t0)})`);
+        return 'sheet closed without sharing (or the share was canceled)';
+      }
+      error(`Share failed: ${errText(e)}`);
+      return `failed: ${errText(e)}`;
     },
   ).finally(() => clearMarker('sharing'));
 }
@@ -75,7 +86,7 @@ function row(it: Item, playingId: string | undefined): HTMLElement {
     h('div', { class: 'hint' }, measureText(it)),
     h('div', { class: 'row' },
       h('span', { class: 'tag' }, 'Plays?'), markPicker(`file:${t.id}`, `${t.title} plays`),
-      button('Share', () => shareBlob(it.blob, t.fileName, t.mime)),
+      button('Share', () => void shareBlob(it.blob, t.fileName, t.mime)),
       button('Download', () => downloadBlob(it.blob, t.fileName)),
       confirmButton('Delete', () => { deleteTrack(t.id).then(() => log(`Deleted "${t.title}"`), (e) => error(`Delete failed: ${errText(e)}`)); }),
     ),
